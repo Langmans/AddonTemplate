@@ -1,0 +1,18 @@
+## Interface: 11509
+## Title: AddonTemplate
+## Notes: The starting point of a new addon: Ace3, options, slash command, tests and tooling.
+## Author: Langmans
+## Version: @project-version@
+## SavedVariables: AddonTemplateDB
+## OptionalDeps: Ace3, LibStub, WoWUnit, _DebugLog
+## IconTexture: Interface\Icons\INV_Misc_QuestionMark
+## X-License: MIT
+## X-Website: https://github.com/Langmans/AddonTemplate
+
+embeds.xml
+Locales\enUS.lua
+Core\Core.xml
+#@debug@
+Core\Dev.lua
+InGame\Tests.lua
+#@end-debug@

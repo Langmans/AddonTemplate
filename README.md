@@ -1,0 +1,98 @@
+# AddonTemplate
+
+[![CI](https://github.com/Langmans/AddonTemplate/actions/workflows/ci.yml/badge.svg)](https://github.com/Langmans/AddonTemplate/actions/workflows/ci.yml)
+![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)
+![WoW Forever](https://img.shields.io/badge/WoW-Forever%20(16001)-c79c6e)
+![WoW Classic Era](https://img.shields.io/badge/WoW-Classic%20Era%20(11509)-c79c6e)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+The starting point of a new World of Warcraft addon for WoW: Forever and Classic Era: an Ace3 addon
+that loads, saves its settings, has an options window and a slash command, and the tooling around
+it (tests with 100% coverage, lint, CI, release to CurseForge). It does nothing else; every
+feature of a real addon is added to it spec first.
+
+## A new addon from this template
+
+From this folder, with the Lua of any addon here (LuaFileSystem is needed):
+
+```
+..\Huntsworn\.lua\bin\lua.exe tests\addon.lua new MyAddon --clients forever,era --alias ma ^
+    --notes "What it does." --libs ldb,dbicon --deps ElvUI --optdeps AtlasLootClassic --github
+```
+
+It makes `..\MyAddon`: the template under the new name, a .toc per client asked for, the libraries
+in `.pkgmeta` and `embeds.xml` (or in the one client's .toc for a library only that client has),
+`Libs\` fetched, its own README, CHANGELOG and in-game checks in `tasks\`, `git init`, and with
+`--github` an empty public GitHub repo as `origin`. `--no-git` and `--no-fetch` skip those steps.
+It prints the worktree commands for after the first commit.
+
+- `tests\addon.lua libs` lists the libraries it knows, pinned as the addons here pin them.
+- `tests\addon.lua lib MyAddon sharedmedia comm` adds libraries to an addon that exists.
+
+The specs load the libraries as the game does, on a client that only simulates what Ace3 calls:
+a library that touches the game while loading (LibDBIcon wants `Minimap`, LibEditMode Edit Mode)
+turns the new addon's specs red until `tests\wow.lua` has a stand-in for it.
+
+The tool and its spec stay here; a new addon gets neither. By hand, the steps are:
+
+1. Copy the folder without `.git`, `Libs`, `.cache`, `coverage`, `.lua` and `tasks`, and name the
+   copy after the addon (`MyAddon`).
+2. Replace the name where it is spelled out. Everything else, code and specs, takes it from the
+   folder name (see Renaming):
+   - `AddonTemplate_Forever.toc`, `AddonTemplate_Vanilla.toc`: the file names, `Title`, `Notes`,
+     `SavedVariables` (`MyAddonDB`), `IconTexture`, `X-Website`;
+   - `.pkgmeta`: `package-as`;
+   - `.wowluarc.json`: the saved variables under `globals.write`;
+   - `addon-dev-1.rockspec`: the `source` url (the file name and package stay `addon`);
+   - `Core/Addon.lua`: `SLASH_ALIAS`;
+   - `Locales/enUS.lua`: `GENERAL_DESC`;
+   - this README and `CHANGELOG.md`.
+3. `git init -b main`, then `.lua\bin\lua.exe tests\check.lua`: lint and tests green, coverage 100%.
+   Without `.lua\` yet, run `tests\setup-lua.ps1` (needs Visual Studio's C++ build tools).
+4. The game folders as git worktrees, one local branch per client:
+   `git worktree add "C:\Games\Blizzard\World of Warcraft\_forever_\Interface\AddOns\MyAddon" -b wow-forever`,
+   the same for `_classic_era_` with `-b wow-era`. Copy `Libs\` into each.
+
+Grep for `AddonTemplate` afterwards: only `README.md` may still mention it, where it says where the
+addon came from.
+
+## What is in it
+
+| Part | Where |
+|---|---|
+| The addon object, its names and saved data | `Core/Addon.lua` |
+| The slash command (`/<name>` and the alias) | `Core/Commands.lua` |
+| The options: own resizable window and Settings → AddOns, plus Profiles | `Core/Options.lua` |
+| A log for _DebugLog | `Core/Debug.lua` |
+| Dev screenshots, repository copies only | `Core/Dev.lua` |
+| Tests that run in the game through WoWUnit, repository copies only | `InGame/Tests.lua` |
+| Types for the language server | `annotations/` |
+| The simulated client the specs run on | `tests/wow.lua`, `tests/helper.lua` |
+| Lint, tests and coverage in one run | `tests/check.lua` |
+| A new addon, libraries added | `tests/addon.lua` (template only) |
+
+## Development
+
+- `.lua\bin\lua.exe tests\check.lua`: StyLua, WoW Lua LS (type coverage must be 100%), then the
+  specs with line coverage (must be 100%). `test --filter=x` for a partial run, `format` to format,
+  `libs` to fetch `Libs\` from the `.pkgmeta` externals.
+- `tests/wow.lua` simulates only what the addon and Ace3 call. A new call gets its stand-in there,
+  spec first; what the stand-in assumes about the real client gets a WoWUnit test in
+  `InGame/Tests.lua`.
+- Releases: push a tag; `.github/workflows/release.yml` runs the checks, then the BigWigsMods
+  packager uploads to CurseForge (once `X-Curse-Project-ID` is in the .toc files and the
+  `CF_API_KEY` secret is set) and to a GitHub release.
+
+### Screenshots while testing in game
+
+In a copy straight from the repository, General → Development has a switch "Dev screenshots": the
+first time each kind of moment from the in-game checks happens, a grey chat line names it and the
+game takes a screenshot. The whole of `Core/Dev.lua` is a `--@debug@` block, so a release has none
+of it.
+
+### Renaming
+
+Every name the game and other addons see (saved variables, frames, slash command, messages, the
+options page) is made from the folder name: `Addon.NAME`, `Addon.Global(suffix)`. `tests/names_spec.lua`
+loads the addon as "Tester" to prove it, and the specs read the name from the .toc files, so a
+rename is the folder, the places listed under step 2 above, and one `feat!:` commit.
