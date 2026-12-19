@@ -82,7 +82,22 @@ function Addon:SetupOptions()
     local dialog = LibStub("AceConfigDialog-3.0")
     dialog:SetDefaultSize(addonName, WINDOW_WIDTH, WINDOW_HEIGHT)
     dialog:AddToBlizOptions(addonName, addonName, nil, "general")
-    dialog:AddToBlizOptions(addonName, self:GetOptionsTable().args.profiles.name, addonName, "profiles")
+    -- Every other tab becomes a page under it, in the window's order.
+    ---@type table<string, { name: string, order: number }>
+    local tabs = self:GetOptionsTable().args
+    ---@type string[]
+    local keys = {}
+    for key in pairs(tabs) do
+        if key ~= "general" then keys[#keys + 1] = key end
+    end
+    ---@param a string
+    ---@param b string
+    table.sort(keys, function(a, b)
+        return tabs[a].order < tabs[b].order
+    end)
+    for _, key in ipairs(keys) do
+        dialog:AddToBlizOptions(addonName, tabs[key].name, addonName, key)
+    end
 end
 
 ---Opens the options in their own window, which can be moved and resized, or closes it when open.

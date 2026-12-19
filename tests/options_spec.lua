@@ -16,6 +16,18 @@ describe("the options", function()
         end)
     end
 
+    it("give every other tab a page of its own, in the window's order", function()
+        local client = NewClient()
+        local get = client.Addon.GetOptionsTable
+        client.Addon.GetOptionsTable = function(self)
+            local options = get(self)
+            options.args.extra = { type = "group", name = "Extra", order = 50, args = {} }
+            return options
+        end
+        client:login()
+        assert.are.same({ TOC_NAME, "Extra", "Profiles" }, client.pageNames)
+    end)
+
     it("open in a window of their own that can be resized, and close again", function()
         local client = NewClient():login()
         local dialog = LibStub("AceConfigDialog-3.0")
