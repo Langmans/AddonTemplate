@@ -179,6 +179,8 @@ function NewClient(opts)
         string.match, string.find, string.sub, string.lower, string.upper, string.len, string.format, string.gsub
     tinsert, tremove, tconcat = table.insert, table.remove, table.concat
     min, max, floor = math.min, math.max, math.floor
+    -- Counts characters, not bytes; the names in the tests are ASCII, so bytes will do.
+    strlenutf8 = string.len
     function strtrim(text, chars)
         chars = chars or " \t\r\n"
         local set = "[" .. chars:gsub("[%]%%%-%^]", "%%%0") .. "]"
