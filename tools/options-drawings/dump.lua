@@ -150,12 +150,29 @@ end
 local function realNames()
     local file = io.open(os.getenv("OPTIONS_SPELLS") or "", "r")
     if not file or not C_Spell then return end
-    local names = {}
+    local names, icons = {}, {}
     for line in file:lines() do
         local id, name = line:match('^(%d+),"?(.-)"?%s*$')
         if id then names[tonumber(id)] = name end
     end
     file:close()
+    local misc = io.open((os.getenv("OPTIONS_SPELLS"):gsub("SpellName", "SpellMisc")), "r")
+    local iconAt, spellAt
+    for line in misc and misc:lines() or function() end do
+        local values = {}
+        for value in (line .. ","):gmatch("([^,]*),") do
+            values[#values + 1] = value
+            if value == "SpellIconFileDataID" then iconAt = #values end
+            if value:match("^SpellID%s*$") then spellAt = #values end
+        end
+        local spell = tonumber(values[spellAt])
+        if spell then icons[spell] = tonumber(values[iconAt]) end
+    end
+    if misc then misc:close() end
+    local texture = C_Spell.GetSpellTexture
+    C_Spell.GetSpellTexture = function(spell)
+        return icons[spell] or texture and texture(spell)
+    end
     local made = C_Spell.GetSpellName
     C_Spell.GetSpellName = function(id)
         return names[id] or made(id)

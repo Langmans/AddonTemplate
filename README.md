@@ -69,7 +69,7 @@ addon came from.
 | The simulated client the specs run on | `tests/wow.lua`, `tests/helper.lua` |
 | Lint, tests and coverage in one run | `tests/check.lua` |
 | A new addon, libraries added | `tests/addon.lua` (template only) |
-| Pictures of any addon's options, for its pages | `tools/options-drawings/` (template only); its `tools/options-drawings.json` says what to draw |
+| Pictures of any addon's options, for its pages | `tools/options-drawings/` (template only); its `tools/options-drawings.json` says what to draw; `OPTIONS_SPELLS` (the game's SpellName.csv) gives real names, `OPTIONS_ICONS` (a folder of .tga) real icons |
 
 ## Development
 

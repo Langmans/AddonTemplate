@@ -6,8 +6,8 @@
 //
 // tools/options-drawings.json there says what to draw: a list of { "out": file, "path": [keys of the groups to open],
 // "title": what the picture is of, "each": true to draw every tab under the first (of the tabs in a tab only the first), "leave": [keys to leave out] }.
-import { execSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync, execSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,6 +39,39 @@ function wrap(text, room, size) {
         }
         return lines;
     });
+}
+
+// The icons in the names, when OPTIONS_ICONS is a folder with the game's icons as .tga (and ImageMagick is there). The
+// game knows an icon by number: icons.json has the names of those that are used.
+const ICONS = process.env.OPTIONS_ICONS;
+const iconNames = JSON.parse(readFileSync(new URL("icons.json", import.meta.url), "utf8"));
+const ICON = 14;
+let icons = new Map(); // name -> data URI, of this picture
+function iconOf(texture) {
+    const name = /^\d+$/.test(texture) ? iconNames[texture] : texture.match(/^Interface[\\/]+Icons[\\/]+(\w+)/i)?.[1];
+    const file = `${ICONS}/${name}.tga`;
+    if (!ICONS || !name || !existsSync(file)) return;
+    if (!icons.has(name)) {
+        const args = [file, "-gravity", "center", "-crop", "86%x86%+0+0", "+repage", "-resize", "28x28", "-quality", "85", "webp:-"];
+        icons.set(name, `data:image/webp;base64,${execFileSync("magick", args, { maxBuffer: 1e8 }).toString("base64")}`);
+    }
+    return name;
+}
+/** A text of one line with its icons, cut to the room it has. */
+function label(x, y, raw, room, kind = "white") {
+    let svg = "", left = 0;
+    for (const [, texture, words] of String(raw).matchAll(/(?:\|T([^:|]*)[^|]*\|t)?((?:(?!\|T).)*)/gs)) {
+        const icon = texture && iconOf(texture);
+        if (icon && left + ICON <= room) {
+            svg += `<use href="#${icon}" x="${n(x + left)}" y="${n(y - 11)}"/>`;
+            left += ICON + 4;
+        }
+        const content = plain(words);
+        if (!content || left >= room) continue;
+        svg += text(x + left, y, cut(content, room - left, 11), kind);
+        left += widthOf(content) + 5;
+    }
+    return svg;
 }
 
 const n = (value) => +value.toFixed(1);
@@ -81,13 +114,13 @@ const DRAW = {
             const rows = o.choices.map((c, i) => `<circle class="field" cx="${n(x + 12)}" cy="${n(y + 27 + i * 20)}" r="6"/>${c.on ? `<circle cx="${n(x + 12)}" cy="${n(y + 27 + i * 20)}" r="3" fill="#ffd100"/>` : ""}${text(x + 24, y + 31 + i * 20, cut(plain(c.name), w - 28, 11))}`);
             return { h: 22 + 20 * rows.length, svg: text(x + 5, y + 12, plain(o.name), "gold") + rows.join("") };
         }
-        return { h: 46, svg: text(x + 5, y + 12, cut(plain(o.name), w - 8, 11), "gold") + box(x + 4, y + 18, w - 8, 22, "field") + text(x + 11, y + 33, cut(plain(chosen?.name ?? ""), w - 40, 11)) + arrow(x + w - 20, y + 27) };
+        return { h: 46, svg: label(x + 5, y + 12, o.name, w - 8, "gold") + box(x + 4, y + 18, w - 8, 22, "field") + label(x + 11, y + 33, chosen?.name ?? "", w - 40) + arrow(x + w - 20, y + 27) };
     },
     multiselect(o, x, y, w) {
         const across = Math.max(1, Math.floor(w / UNIT)), step = w / across;
         const rows = o.choices.map((c, i) => {
             const cx = x + (i % across) * step, cy = y + 18 + Math.floor(i / across) * 24;
-            return tick(cx + 4, cy + 5, c.on) + text(cx + 23, cy + 16, cut(plain(c.name), step - 28, 11));
+            return tick(cx + 4, cy + 5, c.on) + label(cx + 23, cy + 16, c.name, step - 28);
         });
         return { h: 22 + 24 * Math.ceil(o.choices.length / across), svg: text(x + 5, y + 12, plain(o.name), "gold") + rows.join("") };
     },
@@ -97,7 +130,7 @@ const DRAW = {
     },
     color(o, x, y, w) {
         const [r = 1, g = 1, b = 1] = o.value ?? [];
-        return { h: 24, svg: `<rect x="${n(x + 4)}" y="${n(y + 4)}" width="16" height="16" fill="rgb(${[r, g, b].map((c) => Math.round(c * 255)).join()})" stroke="#000"/>` + text(x + 26, y + 16, cut(plain(o.name), w - 30, 11)) };
+        return { h: 24, svg: `<rect x="${n(x + 4)}" y="${n(y + 4)}" width="16" height="16" fill="rgb(${[r, g, b].map((c) => Math.round(c * 255)).join()})" stroke="#000"/>` + label(x + 26, y + 16, o.name, w - 30) };
     },
     keybinding(o, x, y, w) {
         return { h: 46, svg: text(x + w / 2, y + 12, plain(o.name), "gold mid") + box(x + 4, y + 18, w - 8, 22, "button", ' rx="3"') + text(x + w / 2, y + 33, "Not Bound", "white mid") };
@@ -115,7 +148,7 @@ const DRAW = {
     group(o, x, y, w, leave) {
         const inside = flow(o.args, x + 8, y + 26, w - 16, leave);
         if (!inside.svg) return { h: 0, svg: "" };
-        return { h: inside.h + 40, svg: text(x + 10, y + 14, plain(o.name), "gold") + box(x + 2, y + 20, w - 4, inside.h + 14, "group") + inside.svg };
+        return { h: inside.h + 40, svg: label(x + 10, y + 14, o.name, w - 20, "gold") + box(x + 2, y + 20, w - 4, inside.h + 14, "group") + inside.svg };
     },
 };
 
@@ -182,6 +215,7 @@ function picture(addon, root, { path = [], title, each = false, leave = [] }) {
     let group = root;
     for (const key of path) group = group.args.find((o) => o.key === key) ?? fail(`${addon}: no group ${key}`);
     const name = title ?? (path.length ? `${plain(root.name)}: ${plain(group.name)}` : plain(root.name));
+    icons = new Map();
     const inside = page(group, MARGIN + 12, MARGIN + 34, INNER, each, leave);
     const width = INNER + 2 * (MARGIN + 12), height = Math.ceil(inside.h + 2 * MARGIN + 46);
     const alt = `The options of ${name}: ${inWords(group, each, leave)}`;
@@ -190,7 +224,7 @@ function picture(addon, root, { path = [], title, each = false, leave = [] }) {
         svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
 <title>${escape(alt)}</title>
 <style>.panel{fill:#0d0d0d;stroke:#000}.page{fill:#161616;stroke:#3a3a3a}.group{fill:#1b1b1b;stroke:#3a3a3a}.field{fill:#0d0d0d;stroke:#4a4a4a}.tab{fill:#1b1b1b;stroke:#3a3a3a}.tabOn,.button{fill:#5a1410;stroke:#8c6a2a}.white{fill:#fff}.gold{fill:#ffd100}.small{fill:#b0b0b8;font-size:10px}.mid{text-anchor:middle}.right{text-anchor:end}.tick{fill:none;stroke:#ffd100;stroke-width:2.2}.arrow{fill:none;stroke:#ffd100;stroke-width:2}.rule{stroke:#4a4a4a}</style>
-<rect width="${width}" height="${height}" rx="10" fill="#1b1d26"/>
+${icons.size ? `<defs>${[...icons].map(([id, href]) => `<image id="${id}" width="${ICON}" height="${ICON}" href="${href}"/>`).join("")}</defs>\n` : ""}<rect width="${width}" height="${height}" rx="10" fill="#1b1d26"/>
 ${box(MARGIN, MARGIN, width - 2 * MARGIN, height - 2 * MARGIN, "panel")}
 ${text(width / 2, MARGIN + 19, name, "gold mid", ' font-size="12"')}
 ${inside.svg}
