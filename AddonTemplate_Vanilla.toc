@@ -6,6 +6,7 @@
 ## SavedVariables: AddonTemplateDB
 ## OptionalDeps: Ace3, LibStub, WoWUnit, _DebugLog
 ## IconTexture: Interface\Icons\INV_Misc_QuestionMark
+## Category: Miscellaneous
 ## X-License: MIT
 ## X-Website: https://github.com/Langmans/AddonTemplate
 

@@ -42,3 +42,11 @@ describe("the names that cannot be made from the folder", function()
         end
     end)
 end)
+
+describe("the .toc files", function()
+    it("say in which group of the game's AddOns list the addon goes", function()
+        for client, toc in pairs(TOCS) do
+            assert.is_truthy(toc.metadata.Category or toc.metadata["Category-enUS"], client)
+        end
+    end)
+end)

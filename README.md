@@ -40,7 +40,7 @@ The tool and its spec stay here; a new addon gets neither. By hand, the steps ar
 2. Replace the name where it is spelled out. Everything else, code and specs, takes it from the
    folder name (see Renaming):
    - `AddonTemplate_Forever.toc`, `AddonTemplate_Vanilla.toc`: the file names, `Title`, `Notes`,
-     `SavedVariables` (`MyAddonDB`), `IconTexture`, `X-Website`;
+     `SavedVariables` (`MyAddonDB`), `IconTexture`, `Category` (the group in the game's AddOns list), `X-Website`;
    - `.pkgmeta`: `package-as`;
    - `.wowluarc.json`: the saved variables under `globals.write`;
    - `addon-dev-1.rockspec`: the `source` url (the file name and package stay `addon`);
