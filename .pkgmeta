@@ -61,3 +61,4 @@ ignore:
   - addon-dev-1.rockspec
   - stylua.toml
   - tasks
+  - tools

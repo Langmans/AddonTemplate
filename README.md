@@ -45,7 +45,6 @@ The tool and its spec stay here; a new addon gets neither. By hand, the steps ar
    - `.wowluarc.json`: the saved variables under `globals.write`;
    - `addon-dev-1.rockspec`: the `source` url (the file name and package stay `addon`);
    - `Core/Addon.lua`: `SLASH_ALIAS`;
-   - `Locales/enUS.lua`: `GENERAL_DESC`;
    - this README and `CHANGELOG.md`.
 3. `git init -b main`, then `.lua\bin\lua.exe tests\check.lua`: lint and tests green, coverage 100%.
    Without `.lua\` yet, run `tests\setup-lua.ps1` (needs Visual Studio's C++ build tools).
@@ -70,6 +69,7 @@ addon came from.
 | The simulated client the specs run on | `tests/wow.lua`, `tests/helper.lua` |
 | Lint, tests and coverage in one run | `tests/check.lua` |
 | A new addon, libraries added | `tests/addon.lua` (template only) |
+| Pictures of any addon's options, for its pages | `tools/options-drawings/` (template only); its `tools/options-drawings.json` says what to draw |
 
 ## Development
 

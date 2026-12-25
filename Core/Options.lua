@@ -65,7 +65,7 @@ function Addon:GetOptionsTable()
                 name = L.GENERAL,
                 order = 1,
                 args = {
-                    desc = { type = "description", name = L.GENERAL_DESC, order = 1 },
+                    desc = { type = "description", name = C_AddOns.GetAddOnMetadata(Addon.NAME, "Notes"), order = 1 },
                     -- Only in a copy straight from the repository (Core\Dev.lua).
                     dev = Addon.DevOptions and Addon:DevOptions() or nil,
                 },

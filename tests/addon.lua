@@ -196,6 +196,7 @@ local SKIP = {
     ["CHANGELOG.md"] = true,
     ["tests/addon.lua"] = true,
     ["tests/addon_spec.lua"] = true,
+    ["tools"] = true,
 }
 
 ---Replaces every plain `from` in text.
@@ -582,10 +583,6 @@ function M.new(name, opts)
         addonLua,
         replace(sh.read(addonLua), 'Addon.SLASH_ALIAS = "tpl"', ('Addon.SLASH_ALIAS = "%s"'):format(alias))
     )
-    local locale = dir .. "/Locales/enUS.lua"
-    sh.write(locale, (sh.read(locale):gsub('L%.GENERAL_DESC = "[^\n]*"', function()
-        return ("L.GENERAL_DESC = %q"):format(notes)
-    end)))
     writeOwnFiles(dir, name, alias, notes, clients)
 
     local keys = list(opts.libs)
