@@ -379,12 +379,21 @@ function NewClient(opts)
         end
     end
 
+    -- What a template makes beside the frame, as globals.
+    local TEMPLATE_PARTS = {
+        UIDropDownMenuTemplate = { "Left", "Middle", "Right", "Button", "Text" },
+        UIPanelScrollFrameTemplate = { "ScrollBar" },
+    }
     function CreateFrame(kind, name, parent, template)
         local frame = newRegion({ kind = kind, name = name, parent = parent, template = template })
         client.frames[#client.frames + 1] = frame
         if name then _G[name] = frame end
+        for _, suffix in ipairs(name and TEMPLATE_PARTS[template] or {}) do
+            _G[name .. suffix] = newRegion({ name = name .. suffix })
+        end
         return frame
     end
+    Minimap = newRegion({ name = "Minimap" })
     UIParent = newRegion({ name = "UIParent", width = 1920, height = 1080 })
     WorldFrame = newRegion()
     GameTooltip = newRegion({ name = "GameTooltip", shown = false })
