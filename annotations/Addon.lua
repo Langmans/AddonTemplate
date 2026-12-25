@@ -20,7 +20,7 @@
 
 ---@class AddonDevData
 ---@field on boolean the dev screenshots are switched on
----@field shots table<string, true> the kinds taken
+---@field shots table<string, string> when each kind was shot, which finds its screenshot
 
 ---@class AddonCommand
 ---@field args string what it takes, for the list

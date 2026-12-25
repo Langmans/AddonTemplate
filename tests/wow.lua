@@ -99,6 +99,7 @@ function NewClient(opts)
     function GetTime()
         return client.time
     end
+    date = os.date
     function Screenshot()
         client.screenshots = client.screenshots + 1
     end

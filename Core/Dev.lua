@@ -47,7 +47,7 @@ local function Flush()
     end
     local shots = Dev().shots
     for _, kind in ipairs(pending) do
-        shots[kind] = true
+        shots[kind] = date("%Y-%m-%d %H:%M:%S")
         print("|cff888888[" .. Addon.NAME .. " dev] " .. kind .. "|r")
         Addon.Log("dev", kind)
     end
