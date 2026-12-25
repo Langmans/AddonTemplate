@@ -151,6 +151,13 @@ M.LIBS = {
         tag = "2",
         embed = { "Include", "lib.xml" },
     },
+    putitthere = {
+        dir = "LibPutItThere-1.0",
+        note = "Frames moved with ElvUI, EllesmereUI, BlizzMove or Edit Mode; our own library, the tag is its MINOR.",
+        url = "https://github.com/Langmans/LibPutItThere-1.0.git",
+        tag = "2",
+        embed = { "Include", "lib.xml" },
+    },
     wellfed = {
         dir = "LibWellFed-1.0",
         note = "Flasks and food by buff; our own library, the tag is its MINOR.",
