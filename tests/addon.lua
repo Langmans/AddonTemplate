@@ -79,7 +79,7 @@ M.LIBS = {
         dir = "LibTakeYourPick-1.0",
         note = "Dropdowns for its sounds, fonts and textures; our own library; the tag is its MINOR.",
         url = "https://github.com/Langmans/LibTakeYourPick-1.0.git",
-        tag = "2",
+        tag = "3",
         embed = { "Include", "lib.xml" },
         needs = { "sharedmedia" },
     },
