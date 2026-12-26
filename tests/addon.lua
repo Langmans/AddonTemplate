@@ -174,6 +174,13 @@ M.LIBS = {
         client = "forever",
         embed = { "Include", "lib.xml" },
     },
+    oldschool = {
+        dir = "LibOldSchool-1.0",
+        note = "One set of colours for the spell schools; our own library, the tag is its MINOR.",
+        url = "https://github.com/Langmans/LibOldSchool-1.0.git",
+        tag = "1",
+        embed = { "Include", "lib.xml" },
+    },
     wasthatme = {
         dir = "LibWasThatMe-1.0",
         note = "Whether a hit was the player's own; our own library, the tag is its MINOR.",
