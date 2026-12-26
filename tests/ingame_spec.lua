@@ -49,4 +49,18 @@ describe("the in-game tests", function()
             end
         end)
     end
+
+    it("name everything the client does not know, not only the first", function()
+        local unit = FakeWoWUnit()
+        _G.WoWUnit = unit
+        NewClient({ dev = true }):login()
+        _G.Screenshot, _G.C_AddOns.GetAddOnMetadata, _G.Settings = nil, nil, nil
+        local message
+        for _, test in ipairs(unit.groups[1].tests) do
+            if test.name == "CallsExist" then message = select(2, pcall(test.run)) end
+        end
+        for _, name in ipairs({ "Screenshot", "C_AddOns.GetAddOnMetadata", "Settings.RegisterAddOnCategory" }) do
+            assert.is_truthy(tostring(message):find(name, 1, true), name .. " is not in: " .. tostring(message))
+        end
+    end)
 end)
