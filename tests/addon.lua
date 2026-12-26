@@ -166,6 +166,14 @@ M.LIBS = {
         tag = "2",
         embed = { "Include", "lib.xml" },
     },
+    leaveitout = {
+        dir = "LibLeaveItOut-1.0",
+        note = "Buffs kept off ElvUI's aura bars; our own library, the tag is its MINOR.",
+        url = "https://github.com/Langmans/LibLeaveItOut-1.0.git",
+        tag = "1",
+        client = "forever",
+        embed = { "Include", "lib.xml" },
+    },
     wellfed = {
         dir = "LibWellFed-1.0",
         note = "Flasks and food by buff; our own library, the tag is its MINOR.",
