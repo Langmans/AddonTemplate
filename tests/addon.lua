@@ -178,7 +178,7 @@ M.LIBS = {
         dir = "LibWasThatMe-1.0",
         note = "Whether a hit was the player's own; our own library, the tag is its MINOR.",
         url = "https://github.com/Langmans/LibWasThatMe-1.0.git",
-        tag = "1",
+        tag = "2",
         client = "forever",
         embed = { "Include", "lib.xml" },
     },
