@@ -392,7 +392,7 @@ function NewClient(opts)
         client.frames[#client.frames + 1] = frame
         if name then _G[name] = frame end
         for _, suffix in ipairs(name and TEMPLATE_PARTS[template] or {}) do
-            _G[name .. suffix] = newRegion({ name = name .. suffix })
+            _G[name .. suffix] = newRegion({ name = name .. suffix, parent = frame })
         end
         return frame
     end

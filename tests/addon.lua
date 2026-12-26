@@ -75,6 +75,14 @@ M.LIBS = {
         type = "svn",
         embed = { "Include", "lib.xml" },
     },
+    pick = {
+        dir = "LibTakeYourPick-1.0",
+        note = "Dropdowns for its sounds, fonts and textures; our own library; the tag is its MINOR.",
+        url = "https://github.com/Langmans/LibTakeYourPick-1.0.git",
+        tag = "2",
+        embed = { "Include", "lib.xml" },
+        needs = { "sharedmedia" },
+    },
     sink = {
         dir = "LibSink-2.0",
         note = "Where a message goes (chat, raid warning, scrolling combat text); only in CurseForge's svn.",
