@@ -94,7 +94,7 @@ const DRAW = {
         return { h: 24, svg: tick(x + 4, y + 5, o.value) + (lines.length > 1 ? cut(plain(o.name), w - 28, 11) : lines[0]).replace(/^.*$/s, (t) => text(x + 23, y + 16, t)) };
     },
     execute(o, x, y, w) {
-        return { h: 28, svg: box(x + 3, y + 3, w - 6, 22, "button", ' rx="3"') + text(x + w / 2, y + 18, cut(plain(o.name), w - 14, 11), "gold mid") };
+        return { h: 28, svg: box(x + 3, y + 3, w - 6, 22, "button", ' rx="3"') + text(x + w / 2, y + 18, cut(plain(o.name), w - 14, 11), "gold mid") + speaker(o, x, y, w) };
     },
     range(o, x, y, w) {
         const from = Number(o.min ?? 0), to = Number(o.max ?? 100), value = Number(o.value ?? from);
@@ -165,6 +165,13 @@ function flow(args, x, y, room, leave) {
         high = Math.max(high, drawn.h);
     }
     return { h: top + high, svg };
+}
+
+/** The game's speaker, on a button that has only that. */
+function speaker(o, x, y, w) {
+    if (!/VoiceChat-Speaker/i.test(o.name)) return "";
+    const left = n(x + w / 2 - 9), top = y + 13;
+    return `<path d="M${left} ${top - 3}h4l5 -4v14l-5 -4h-4zM${n(+left + 12)} ${top - 3}q3 3 0 6M${n(+left + 15)} ${top - 5}q5 5 0 10" fill="#ffd100" stroke="#ffd100" stroke-width="1"/>`;
 }
 
 /** A row of tabs, the chosen one lit. */
