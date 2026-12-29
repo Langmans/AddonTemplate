@@ -13,10 +13,10 @@ feature of a real addon is added to it spec first.
 
 ## A new addon from this template
 
-From this folder, with the Lua of any addon here (LuaFileSystem is needed):
+From this folder, with the Lua the addons here share (`tests\setup-lua.ps1 -Path ..\.lua` makes it):
 
 ```
-..\Huntsworn\.lua\bin\lua.exe tests\addon.lua new MyAddon --clients forever,era --alias ma ^
+..\.lua\bin\lua.exe tests\addon.lua new MyAddon --clients forever,era --alias ma ^
     --notes "What it does." --libs ldb,dbicon --deps ElvUI --optdeps AtlasLootClassic --github
 ```
 
@@ -47,7 +47,8 @@ The tool and its spec stay here; a new addon gets neither. By hand, the steps ar
    - `Core/Addon.lua`: `SLASH_ALIAS`;
    - this README and `CHANGELOG.md`.
 3. `git init -b main`, then `.lua\bin\lua.exe tests\check.lua`: lint and tests green, coverage 100%.
-   Without `.lua\` yet, run `tests\setup-lua.ps1` (needs Visual Studio's C++ build tools).
+   Without `.lua\` yet, use the shared `..\.lua\bin\lua.exe`, or run `tests\setup-lua.ps1` (needs
+   Visual Studio's C++ build tools).
 4. The game folders as git worktrees, one local branch per client:
    `git worktree add "C:\Games\Blizzard\World of Warcraft\_forever_\Interface\AddOns\MyAddon" -b wow-forever`,
    the same for `_classic_era_` with `-b wow-era`. Copy `Libs\` into each.

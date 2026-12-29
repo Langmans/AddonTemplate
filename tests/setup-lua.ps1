@@ -1,5 +1,6 @@
-# Sets up the addon's development tools on Windows, all inside .lua\ in the repository (gitignored),
-# so nothing outside the repository changes and no PATH edit is needed:
+# Sets up the addon's development tools on Windows, all inside one folder, so no PATH edit is needed:
+# .lua\ in the repository (gitignored), or with -Path another one, such as ..\.lua for all the
+# repositories beside each other. The folder cannot be moved afterwards: its path is built into Lua.
 #
 # - Lua 5.1.5, built by hererocks with Visual Studio's C compiler (the C build tools must be
 #   installed; Python provides hererocks);
@@ -12,9 +13,11 @@
 # PowerShell, `.lua\bin\activate.ps1` puts the tools on PATH for that session, or call
 # `.lua\bin\lua.exe tests\check.lua` directly.
 
+param([string]$Path)
+
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$lua = Join-Path $root ".lua"
+$lua = if ($Path) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path) } else { Join-Path $root ".lua" }
 $bin = Join-Path $lua "bin"
 $LuaRocksVersion = "3.13.0"
 $StyLuaVersion = "2.6.0"
@@ -68,4 +71,4 @@ if (-not (Test-Path (Join-Path $bin "stylua.exe"))) {
     Remove-Item -Recurse -Force $tmp
 }
 
-Write-Host "Done. Run: .lua\bin\lua.exe tests\check.lua"
+Write-Host "Done. Run: & `"$bin\lua.exe`" tests\check.lua"
