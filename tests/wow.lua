@@ -336,6 +336,14 @@ function NewClient(opts)
         local p = self.points[index or 1]
         if p then return p[1], p[2], p[3], p[4], p[5] end
     end
+    -- A file as its mask and a part of the picture do not go together; a mask of its own (AddMaskTexture) does.
+    function Region:SetMask(file)
+        self.mask = file ~= "" and file or nil
+    end
+    function Region:SetTexCoord(left, right, top, bottom)
+        assert(not self.mask, "Texture:SetTexCoord(): Cannot set tex coords when texture has mask.")
+        self.texCoord = { left, right, top, bottom }
+    end
     function Region:GetText()
         return self.text
     end
@@ -352,6 +360,9 @@ function NewClient(opts)
         fields.shown = true
         fields.events, fields.scripts, fields.hooks, fields.points = {}, {}, {}, {}
         return setmetatable(fields, Region)
+    end
+    function Region:CreateMaskTexture()
+        return newRegion({ parent = self, kind = "MaskTexture" })
     end
     function Region:CreateTexture()
         return newRegion({ parent = self, kind = "Texture" })
