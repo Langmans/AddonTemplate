@@ -174,6 +174,13 @@ M.LIBS = {
         client = "forever",
         embed = { "Include", "lib.xml" },
     },
+    askaround = {
+        dir = "LibAskAround-1.0",
+        note = "Asks other addons a question, the first that knows counts, and the player can choose one; our own library, the tag is its MINOR.",
+        url = "https://github.com/Langmans/LibAskAround-1.0.git",
+        tag = "1",
+        embed = { "Include", "lib.xml" },
+    },
     oldschool = {
         dir = "LibOldSchool-1.0",
         note = "One set of colours for the spell schools; our own library, the tag is its MINOR.",
