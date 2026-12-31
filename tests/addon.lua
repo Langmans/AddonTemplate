@@ -685,7 +685,7 @@ lua tests/addon.lua libs]]
 
 -- The specs load every library on a client that simulates only what Ace3 calls.
 local STAND_INS = "the specs load the libraries too: what they call while loading (Minimap, Edit Mode...) "
-    .. "needs a stand-in in tests\\wow.lua; FishCatchVisualizer's and Lightsworn's have examples"
+    .. "needs a stand-in in tests\\wow.lua; FishCatchVisualizer's and Lightwork's have examples"
 
 ---@param argv string[]
 local function main(argv)
