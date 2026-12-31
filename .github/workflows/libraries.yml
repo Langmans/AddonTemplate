@@ -1,0 +1,57 @@
+# Tells once a week which of our addons embed an older version of a library than there is: one issue
+# here with the table of tools/libraries/outdated.lua, opened when something is behind and closed when
+# nothing is. It only looks. New versions go in with tools/libraries/update.sh, which runs every
+# addon's checks, as those cannot see all that may break in the game.
+#
+# GitHub stops a schedule after 60 days without a commit in this repository; its Actions tab has a
+# button to start it again.
+name: Libraries
+
+on:
+  schedule:
+    - cron: "17 7 * * 1"
+  workflow_dispatch:
+
+concurrency: libraries
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: Libraries with a newer version
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: "5.1.5"
+      - uses: leafo/gh-actions-luarocks@v6
+      - run: luarocks install luafilesystem
+      - name: Look for newer versions
+        run: |
+          lua tools/libraries/outdated.lua --github > table.md
+          cat table.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the issue
+        run: |
+          number=$(gh issue list --state all --author "app/github-actions" --limit 200 --json number,title \
+            --jq '[.[] | select(.title == env.TITLE)][0].number // empty')
+          if [ -s table.md ]; then
+            {
+              echo "Embedded in our addons, with a newer version out. \`bash tools/libraries/update.sh\` puts them in and runs every addon's checks."
+              echo
+              cat table.md
+            } > body.md
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file body.md
+              gh issue reopen "$number" 2>/dev/null || true
+            else
+              gh issue create --title "$TITLE" --body-file body.md
+            fi
+          elif [ -n "$number" ] && [ "$(gh issue view "$number" --json state --jq .state)" = OPEN ]; then
+            gh issue close "$number" --comment "All are up to date."
+          fi

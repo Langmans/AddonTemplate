@@ -88,6 +88,15 @@ local function svnCheckout(url, tag)
     return dir
 end
 
+---The folder under .cache/libs/ with an external at a version, fetched when it is not there yet.
+---@param ext table an entry of readExternals
+---@param version string a commit or a tag
+---@return string dir
+function M.source(ext, version)
+    if ext.type == "svn" then return svnCheckout(ext.url, version) end
+    return checkout(ext.url, version) .. (ext.path and "/" .. ext.path or "")
+end
+
 ---Brings Libs/ in line with .pkgmeta. Returns true when it fetched anything.
 ---@return boolean
 function M.fetch()
@@ -101,9 +110,7 @@ function M.fetch()
     sh.rmtree("Libs")
     sh.mkdir("Libs")
     for _, ext in ipairs(externals) do
-        local source = ext.type == "svn" and svnCheckout(ext.url, ext.tag)
-            or checkout(ext.url, ext.commit or ext.tag) .. (ext.path and "/" .. ext.path or "")
-        sh.copyTree(source, ext.dir, isGit)
+        sh.copyTree(M.source(ext, ext.commit or ext.tag), ext.dir, isGit)
     end
     sh.write("Libs/.externals", stamp)
     return true

@@ -61,6 +61,20 @@ The tool and its spec stay here; a new addon gets neither. By hand, the steps ar
 Grep for `AddonTemplate` afterwards: only `README.md` may still mention it, where it says where the
 addon came from.
 
+## Newer versions of the libraries
+
+- Every Monday `.github/workflows/libraries.yml` looks at every public addon of ours, and keeps one
+  issue here with the libraries that have a newer version. It changes nothing.
+- A version is newer when a MINOR in the library's code went up, as LibStub goes by that. A new
+  commit or tag with the same code does not count.
+- `lua tools\libraries\outdated.lua` shows the same for the addons next to this folder.
+- `bash tools/libraries/update.sh` writes the new versions into every `.pkgmeta`, fetches them and
+  runs all checks of the changed addons; `update.sh game <Addon>...` then copies their `Libs\` into
+  the game folders. The checks run on a simulated client, so read what changed in a library, and
+  look in the game before a release.
+- Ace3's parts move together, to one commit. LibForeverProfessions and LibForeverLoot are data and
+  move by themselves, by a workflow in the addon.
+
 ## What is in it
 
 | Part | Where |
@@ -75,6 +89,7 @@ addon came from.
 | The simulated client the specs run on | `tests/wow.lua`, `tests/helper.lua` |
 | Lint, tests and coverage in one run | `tests/check.lua` |
 | A new addon, libraries added | `tests/addon.lua` (template only) |
+| Newer versions of the libraries, in all our addons | `tools/libraries/` (template only) |
 | Who made the libraries, and their licenses | `Licenses/`, written by `tools/licenses/` (template only) |
 | Pictures of any addon's options, for its pages | `tools/options-drawings/` (template only); its `tools/options-drawings.json` says what to draw; `OPTIONS_SPELLS` (the game's SpellName.csv) gives real names, `OPTIONS_ICONS` (a folder of .tga) real icons |
 

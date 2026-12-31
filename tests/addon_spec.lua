@@ -87,7 +87,7 @@ describe("the libraries", function()
         local externals = libs.readExternals(after)
         local last = externals[#externals]
         assert.are.equal("Libs/LibDBIcon-1.0", last.dir)
-        assert.are.equal("v12.1.1", last.tag)
+        assert.are.equal(tool.LIBS.dbicon.tag, last.tag)
         assert.are.equal("svn", last.type)
         assert.are.equal(#libs.readExternals(before) + 1, #externals)
         -- What follows the externals stays where it was.
