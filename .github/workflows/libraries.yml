@@ -38,8 +38,8 @@ jobs:
           cat table.md >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the issue
         run: |
-          number=$(gh issue list --state all --author "app/github-actions" --limit 200 --json number,title \
-            --jq '[.[] | select(.title == env.TITLE)][0].number // empty')
+          number=$(gh issue list --state all --limit 500 --json number,title,author \
+            --jq '[.[] | select(.title == env.TITLE and .author.is_bot)][0].number // empty')
           if [ -s table.md ]; then
             {
               echo "Embedded in our addons, with a newer version out. \`bash tools/libraries/update.sh\` puts them in and runs every addon's checks."
