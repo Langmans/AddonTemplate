@@ -1,6 +1,6 @@
 // Draws an addon's options as pictures for its pages, from the options themselves: dump.lua writes them down as a new
 // player sees them, and this lays them out as AceConfigDialog does. In the addon's folder, with busted on the PATH or
-// its path in BUSTED:
+// its path in BUSTED, and in OPTIONS_ADDON the name of the addon if its folder has another:
 //
 //   node ../AddonTemplate/tools/options-drawings/draw.mjs
 //
@@ -244,7 +244,8 @@ function fail(message) {
     throw new Error(message);
 }
 
-const addon = basename(process.cwd());
+// A worktree can have another name than its addon.
+const addon = process.env.OPTIONS_ADDON ?? basename(process.cwd());
 const json = join(tmpdir(), `options-${addon}.json`);
 const dump = join(dirname(fileURLToPath(import.meta.url)), "dump.lua").replaceAll("\\", "/");
 // One line for the shell, since busted is a .bat on Windows.
