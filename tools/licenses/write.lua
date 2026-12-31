@@ -19,11 +19,21 @@ local TEXTS = "tools/licenses/"
 local HEAD = [[
 # Libraries and their licenses
 
-This addon is under the [MIT license](../LICENSE). It brings these libraries, unchanged, each under its own.
+This addon is under the [%s](../LICENSE). It brings these libraries, unchanged, each under its own.
 
 | Library | By | License |
 |---|---|---|
 ]]
+
+---What an addon's own LICENSE says it is under.
+---@param dir string
+---@return string
+local function ownLicense(dir)
+    local text = sh.read(dir .. "/LICENSE")
+    if text:find("MIT License", 1, true) then return "MIT license" end
+    if text:find("GNU GENERAL PUBLIC LICENSE%s+Version 3") then return "GPL 3.0 or later" end
+    error(dir .. "/LICENSE is neither MIT nor GPL 3.0", 0)
+end
 
 ---The names of the libraries in an addon's .pkgmeta, as a set.
 ---@param dir string
@@ -99,7 +109,7 @@ function M.write(dir)
         after = sh.read(out .. "README.md"):gsub("\r\n", "\n"):match("\n|[^\n]*(\n\n.*)$") or after
     end
     sh.mkdir(dir .. "/Licenses")
-    sh.write(out .. "README.md", HEAD .. table.concat(rows, "\n") .. after)
+    sh.write(out .. "README.md", HEAD:format(ownLicense(dir)) .. table.concat(rows, "\n") .. after)
     for _, file in ipairs(texts) do
         sh.write(out .. file, sh.read(TEXTS .. file))
     end
