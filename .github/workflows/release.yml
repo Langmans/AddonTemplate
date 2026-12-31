@@ -1,13 +1,16 @@
-# Pushing a tag (e.g. v1.0.0) runs the CI checks, then builds the zip with BigWigsMods/packager
-# (Ace3 from the .pkgmeta externals, translations from CurseForge), uploads it to CurseForge and
-# attaches it to a GitHub release. The CurseForge upload and the translations are skipped while
-# the CF_API_KEY secret or the project ID in the .toc files is missing.
+# Pushing a tag (e.g. v1.0.0, or v1.0.0-beta.1 for a beta) runs the CI checks, then builds the zip with
+# BigWigsMods/packager (the libraries from the .pkgmeta externals), uploads it to CurseForge and attaches it to a
+# GitHub release. Both say what CHANGELOG.md has for that version: tests/changelog.lua. The CurseForge upload is
+# skipped while the CF_API_KEY secret or the project ID in the .toc files is missing.
+#
+# Started by hand it is a rehearsal: the same zip, as the run's artifact, and nothing goes out.
 name: Release
 
 on:
   push:
     tags:
       - "*"
+  workflow_dispatch:
 
 jobs:
   check:
@@ -25,9 +28,36 @@ jobs:
     env:
       CF_API_KEY: ${{ secrets.CF_API_KEY }}
       GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'Unreleased' }}
+      FOLDED: /tmp/folded.md
     steps:
       - uses: actions/checkout@v7
         with:
-          # The packager builds the changelog from the commits since the previous tag.
+          # The packager names an untagged build after the last tag.
           fetch-depth: 0
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: "5.1.5"
+      # Before anything is built: without a word about this version it stops here. The packager sends the whole of
+      # CHANGELOG.md along, so for the build that is only this version's part.
+      - name: This version's part of the changelog
+        run: |
+          lua tests/changelog.lua folded "$VERSION" > "$FOLDED"
+          lua tests/changelog.lua notes "$VERSION" > "$RUNNER_TEMP/notes.md"
+          mv "$RUNNER_TEMP/notes.md" CHANGELOG.md
+          cat CHANGELOG.md >> "$GITHUB_STEP_SUMMARY"
       - uses: BigWigsMods/packager@v2
+        with:
+          args: ${{ github.ref_type != 'tag' && '-d' || '' }}
+      # GitHub can fold the older versions, CurseForge gets a link to them.
+      - name: The older versions folded on GitHub
+        if: github.ref_type == 'tag'
+        run: gh release edit "$VERSION" --notes-file "$FOLDED"
+      - name: The zip of the rehearsal
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: rehearsal
+          path: .release/*.zip
+          include-hidden-files: true

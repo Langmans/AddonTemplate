@@ -22,7 +22,7 @@ local TEMPLATE = "AddonTemplate"
 -- WoW Lua LS's name for it, and its number among the in-game check files.
 M.CLIENTS = {
     forever = {
-        suffix = "_Forever.toc",
+        suffix = "_Camelot.toc",
         interface = "16001",
         label = "Forever",
         folder = "_forever_",

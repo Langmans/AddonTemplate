@@ -55,7 +55,7 @@ end
 -- that run on each.
 TOCS, CLIENTS = {}, {}
 for _, file in ipairs(sh.list(".")) do
-    for client, suffix in pairs({ forever = "_Forever.toc", era = "_Vanilla.toc" }) do
+    for client, suffix in pairs({ forever = "_Camelot.toc", era = "_Vanilla.toc" }) do
         if file:sub(-#suffix) == suffix then
             local files, metadata = readToc(file)
             TOCS[client] = { files = files, metadata = metadata }
@@ -64,7 +64,7 @@ for _, file in ipairs(sh.list(".")) do
         end
     end
 end
-local anyToc = assert(TOCS.forever or TOCS.era, "a _Forever.toc or a _Vanilla.toc")
+local anyToc = assert(TOCS.forever or TOCS.era, "a _Camelot.toc or a _Vanilla.toc")
 TOC_SAVED = anyToc.metadata.SavedVariables
 
 dofile("tests/wow.lua")

@@ -39,7 +39,7 @@ The tool and its spec stay here; a new addon gets neither. By hand, the steps ar
    copy after the addon (`MyAddon`).
 2. Replace the name where it is spelled out. Everything else, code and specs, takes it from the
    folder name (see Renaming):
-   - `AddonTemplate_Forever.toc`, `AddonTemplate_Vanilla.toc`: the file names, `Title`, `Notes`,
+   - `AddonTemplate_Camelot.toc`, `AddonTemplate_Vanilla.toc`: the file names, `Title`, `Notes`,
      `SavedVariables` (`MyAddonDB`), `IconTexture`, `Category` (the group in the game's AddOns list), `X-Website`;
    - `.pkgmeta`: `package-as`;
    - `.wowluarc.json`: the saved variables under `globals.write`;
@@ -80,9 +80,13 @@ addon came from.
 - `tests/wow.lua` simulates only what the addon and Ace3 call. A new call gets its stand-in there,
   spec first; what the stand-in assumes about the real client gets a WoWUnit test in
   `InGame/Tests.lua`.
-- Releases: push a tag; `.github/workflows/release.yml` runs the checks, then the BigWigsMods
-  packager uploads to CurseForge (once `X-Curse-Project-ID` is in the .toc files and the
-  `CF_API_KEY` secret is set) and to a GitHub release.
+- Releases: `lua tests/changelog.lua release v1.0.0-beta.1` makes *Unreleased* in `CHANGELOG.md` that
+  version; commit, tag and push the tag. `.github/workflows/release.yml` runs the checks, then the
+  BigWigsMods packager uploads to CurseForge (once `X-Curse-Project-ID` is in the .toc files and the
+  `CF_API_KEY` secret is set) and to a GitHub release, with that version's part of the changelog.
+  `gh workflow run release.yml` is a rehearsal: the zip as an artifact, nothing goes out.
+- Forever's .toc ends in `_Camelot.toc`: the packager takes no notice of `_Forever.toc`, which the
+  game reads too, and would release for Classic Era only.
 
 ### Screenshots while testing in game
 
