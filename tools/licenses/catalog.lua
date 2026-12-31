@@ -130,6 +130,7 @@ return {
             "LibElvLook-1.0",
             "LibGoThere-1.0",
             "LibLeaveItOut-1.0",
+            "LibMacroManage-1.0",
             "LibOldSchool-1.0",
             "LibPallyPowerSync-1.0",
             "LibPutItThere-1.0",

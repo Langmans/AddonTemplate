@@ -182,6 +182,13 @@ M.LIBS = {
         tag = "3",
         embed = { "Include", "lib.xml" },
     },
+    macromanage = {
+        dir = "LibMacroManage-1.0",
+        note = "Macros for the action bar that stay up to date; our own library, the tag is its MINOR.",
+        url = "https://github.com/Langmans/LibMacroManage-1.0.git",
+        tag = "2",
+        embed = { "Include", "lib.xml" },
+    },
     oldschool = {
         dir = "LibOldSchool-1.0",
         note = "One set of colours for the spell schools; our own library, the tag is its MINOR.",
