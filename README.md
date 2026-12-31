@@ -116,6 +116,16 @@ first time each kind of moment from the in-game checks happens, a grey chat line
 game takes a screenshot. The whole of `Core/Dev.lua` is a `--@debug@` block, so a release has none
 of it.
 
+### Options and macros
+
+- **An option's own `disabled` replaces that of its page** in AceConfig; the two do not add up. When a page is off as a
+  whole, such as for a module that is switched off, give an option with a `disabled` of its own both conditions, or put
+  the options in a group that is `hidden`: that is not drawn at all, whatever is in it. Buttons that a library makes can bring their own `disabled`, as
+  LibMacroManage's does for a fight.
+- **A general macro is shared by all characters.** One without the spell updates it too, so leave it alone there: with
+  [LibMacroManage](https://github.com/Langmans/LibMacroManage-1.0) `Text` gives `false`.
+- Spec both: the option with its module off, the macro on a character without the spell.
+
 ### Renaming
 
 Every name the game and other addons see (saved variables, frames, slash command, messages, the

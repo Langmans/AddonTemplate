@@ -184,7 +184,7 @@ M.LIBS = {
     },
     macromanage = {
         dir = "LibMacroManage-1.0",
-        note = "Macros for the action bar that stay up to date; our own library, the tag is its MINOR.",
+        note = "Macros for the action bar that stay up to date; its README has two things to mind (shared macros, disabled); our own library, the tag is its MINOR.",
         url = "https://github.com/Langmans/LibMacroManage-1.0.git",
         tag = "2",
         embed = { "Include", "lib.xml" },
