@@ -3,6 +3,7 @@
 
 local tool = require("tests.addon")
 local libs = require("tests.libs")
+local licenses = require("tools.licenses.write")
 local sh = require("tests.sh")
 local lfs = require("lfs")
 
@@ -56,6 +57,22 @@ end)
 describe("the libraries", function()
     it("come with the ones they need first, each once", function()
         assert.are.same({ "ldb", "dbicon" }, tool.resolveLibs({ "dbicon", "ldb" }))
+    end)
+
+    it("all have a known license", function()
+        local have = {}
+        for _, lib in pairs(tool.LIBS) do
+            have[lib.dir] = true
+        end
+        local _, texts = licenses.rows(have, function()
+            return ""
+        end)
+        for _, file in ipairs(texts) do
+            assert.is_true(sh.exists("tools/licenses/" .. file), file)
+        end
+        assert.has_error(function()
+            licenses.rows({ LibNope = true }, tostring)
+        end, "LibNope is not in tools/licenses/catalog.lua")
     end)
 
     it("refuse a name the list does not have", function()
@@ -199,6 +216,19 @@ describe("a library added to an addon", function()
         end
         assert.are.equal(1, count)
         assert.truthy(sh.read(dir .. "/embeds.xml"):find("LibDBIcon-1.0", 1, true))
+    end)
+
+    it("is named in Licenses/README.md with its license, and its text goes along", function()
+        local dir = make("Spoil", { libs = "ldb" })
+        sh.write(dir .. "/Licenses/README.md", sh.read(dir .. "/Licenses/README.md") .. "\nThe sounds are ours.\n")
+        tool.addLibs(dir, { "sharedmedia", "editmode" }, { fetch = false })
+        local text = sh.read(dir .. "/Licenses/README.md")
+        assert.truthy(text:find("[LibSharedMedia-3.0](", 1, true))
+        assert.truthy(text:find("LibEditMode) (Forever only) |", 1, true))
+        assert.truthy(text:find("|\n\nThe sounds are ours.\n$"))
+        assert.truthy(sh.exists(dir .. "/Licenses/LGPL-2.1.txt"))
+        assert.truthy(sh.exists(dir .. "/Licenses/Ace3.txt"))
+        assert.is_false(sh.exists(dir .. "/Licenses/LibAboutPanel-2.0.txt"))
     end)
 
     it("is left out when it works only on a client the addon has no .toc for", function()

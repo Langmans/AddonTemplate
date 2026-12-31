@@ -13,6 +13,7 @@ package.path = "./?.lua;" .. package.path
 local lfs = require("lfs")
 local sh = require("tests.sh")
 local libs = require("tests.libs")
+local licenses = require("tools.licenses.write")
 
 local M = {}
 
@@ -422,7 +423,7 @@ local function fetchLibs(dir)
 end
 
 ---Adds libraries, with the ones they need, to an addon: .pkgmeta, then embeds.xml or the .toc of
----the one client a library works on. One already in .pkgmeta is left alone.
+---the one client a library works on; Licenses/ names them. One already in .pkgmeta is left alone.
 ---@param dir string the addon's folder
 ---@param keys string[]
 ---@param opts table? fetch = false: do not fetch Libs\ afterwards
@@ -455,6 +456,7 @@ function M.addLibs(dir, keys, opts)
     for client, path in pairs(tocs) do
         sh.write(path, tocTexts[client])
     end
+    licenses.write(dir)
     if not opts or opts.fetch ~= false then fetchLibs(dir) end
 end
 
@@ -496,6 +498,10 @@ local function readme(name, notes, clients)
             '  `tests/names_spec.lua` loads the addon as "Tester" to prove it.',
             "- In a copy straight from the repository, General → Development switches on screenshots of",
             "  the moments the in-game checks look at (`Core/Dev.lua`).",
+            "",
+            "## License",
+            "",
+            ("MIT. The libraries it brings keep [their own](%s/blob/main/Licenses/README.md)."):format(repo),
             "",
         }, "\n")
 end

@@ -28,6 +28,11 @@ It prints the worktree commands for after the first commit.
 
 - `tests\addon.lua libs` lists the libraries it knows, pinned as the addons here pin them.
 - `tests\addon.lua lib MyAddon sharedmedia comm` adds libraries to an addon that exists.
+- Both write the addon's `Licenses\`: `README.md` with each library, its maker and its license, and
+  the texts the libraries do not bring themselves. By hand: `lua tools\licenses\write.lua ..\MyAddon`.
+  `tools\licenses\catalog.lua` holds what is known of each library; one that is not in it is an
+  error, so look its license up and add it. `tests\licenses_spec.lua`, which every addon has, fails
+  on a library without a license.
 
 The specs load the libraries as the game does, on a client that only simulates what Ace3 calls:
 a library that touches the game while loading (LibDBIcon wants `Minimap`, LibEditMode Edit Mode)
@@ -70,6 +75,7 @@ addon came from.
 | The simulated client the specs run on | `tests/wow.lua`, `tests/helper.lua` |
 | Lint, tests and coverage in one run | `tests/check.lua` |
 | A new addon, libraries added | `tests/addon.lua` (template only) |
+| Who made the libraries, and their licenses | `Licenses/`, written by `tools/licenses/` (template only) |
 | Pictures of any addon's options, for its pages | `tools/options-drawings/` (template only); its `tools/options-drawings.json` says what to draw; `OPTIONS_SPELLS` (the game's SpellName.csv) gives real names, `OPTIONS_ICONS` (a folder of .tga) real icons |
 
 ## Development
@@ -101,3 +107,7 @@ Every name the game and other addons see (saved variables, frames, slash command
 options page) is made from the folder name: `Addon.NAME`, `Addon.Global(suffix)`. `tests/names_spec.lua`
 loads the addon as "Tester" to prove it, and the specs read the name from the .toc files, so a
 rename is the folder, the places listed under step 2 above, and one `feat!:` commit.
+
+## License
+
+MIT. The libraries it brings keep [their own](Licenses/README.md).
