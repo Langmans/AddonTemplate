@@ -33,6 +33,10 @@ It prints the worktree commands for after the first commit.
   `tools\licenses\catalog.lua` holds what is known of each library; one that is not in it is an
   error, so look its license up and add it. `tests\licenses_spec.lua`, which every addon has, fails
   on a library without a license.
+- A library from GitHub that is on CurseForge too gets its slug there as `curse-slug` in `.pkgmeta` (`slug` in the
+  list), so that CurseForge names it under Relations. Look the slug up on the project's page, and the maker with it:
+  `libserialize` there is another library than the one on GitHub. CurseForge refuses an upload with an unknown slug.
+  `tests\relations_spec.lua`, which every new addon gets, fails on one without.
 
 The specs load the libraries as the game does, on a client that only simulates what Ace3 calls:
 a library that touches the game while loading (LibDBIcon wants `Minimap`, LibEditMode Edit Mode)

@@ -42,7 +42,8 @@ M.CLIENTS = {
 
 -- The libraries the addons here use, pinned as they pin them. embed: the tag and the file inside
 -- the library's folder that loads it; client: the one client it works on (it then loads from that
--- client's .toc instead of embeds.xml); needs: libraries it needs loaded first; ace: a part of Ace3,
+-- client's .toc instead of embeds.xml); slug: its project on CurseForge, for one from GitHub;
+-- needs: libraries it needs loaded first; ace: a part of Ace3,
 -- at the commit the rest of Ace3 is.
 M.LIBS = {
     comm = {
@@ -57,6 +58,7 @@ M.LIBS = {
         note = "The data broker standard (Titan Panel, ChocolateBar, ElvUI datatexts read it); its last commit, it has no release tags.",
         url = "https://github.com/tekkub/libdatabroker-1-1.git",
         commit = "1a63ede0248c11aa1ee415187c1f9c9489ce3e02",
+        slug = "libdatabroker-1-1",
         embed = { "Script", "LibDataBroker-1.1.lua" },
     },
     dbicon = {
@@ -98,6 +100,7 @@ M.LIBS = {
         url = "https://github.com/Myrroddin/libaboutpanel-2.0.git",
         commit = "d5fcd19c99cb6c6bd1c68d0252014743be4f7861",
         path = "LibAboutPanel-2.0",
+        slug = "libaboutpanel-2-0",
         embed = { "Include", "lib.xml" },
     },
     buttonglow = {
@@ -121,6 +124,7 @@ M.LIBS = {
         url = "https://github.com/BigWigsMods/LibSpecialization.git",
         commit = "cb0fbc331b2ad63bc117228ac522ec984f9db0e1",
         path = "LibSpecialization",
+        slug = "libspecialization",
         embed = { "Script", "LibSpecialization.lua" },
         client = "forever",
     },
@@ -129,6 +133,7 @@ M.LIBS = {
         note = "Frames placed, sized and faded in Blizzard's Edit Mode, per layout; the commit of its tag 20.",
         url = "https://github.com/p3lim-wow/LibEditMode.git",
         commit = "07a2532a1d1c861f6439a2df2847a642c78aaa53",
+        slug = "libeditmode",
         embed = { "Include", "embed.xml" },
         client = "forever",
     },
@@ -137,6 +142,7 @@ M.LIBS = {
         note = "A button in the world map's row of buttons; BSD-3-Clause, the commit of its tag 1.4.12.",
         url = "https://github.com/TheKrowi/Krowi_WorldMapButtons.git",
         commit = "8c6eee65fecf8d3a70423993a16d538d0a3dcb0a",
+        slug = "krowi-world-map-buttons",
         embed = { "Include", "Krowi_WorldMapButtons.xml" },
     },
     cheers = {
@@ -209,6 +215,7 @@ M.LIBS = {
         note = "Keyframe animations, which LibComeAlive turns into the game's own; MIT.",
         url = "https://github.com/Xerrion/LibAnimate.git",
         tag = "3.6.2",
+        slug = "libanimate",
         client = "forever",
         embed = { "Include", "lib.xml" },
     },
@@ -363,6 +370,7 @@ function M.addExternal(text, key)
     block[#block + 1] = commit and ("    commit: " .. commit) or ("    tag: " .. lib.tag)
     if lib.type then block[#block + 1] = "    type: " .. lib.type end
     if lib.path then block[#block + 1] = "    path: " .. lib.path end
+    if lib.slug then block[#block + 1] = "    curse-slug: " .. lib.slug end
 
     local lines, inBlock, last = {}, false, nil
     for line in (text:gsub("\r\n", "\n") .. "\n"):gmatch("([^\n]*)\n") do

@@ -11,7 +11,7 @@ local sh = require("tests.sh")
 
 local M = {}
 
----The externals block of .pkgmeta: { dir, url, commit or tag, path } per entry, in file order.
+---The externals block of .pkgmeta: { dir, url, commit or tag, path, curse-slug } per entry, in file order.
 ---@param text string
 ---@return table[]
 function M.readExternals(text)
@@ -21,7 +21,7 @@ function M.readExternals(text)
             inBlock = line:match("^externals:") ~= nil
         elseif inBlock then
             local entry = line:match("^  (%S[^:]*):%s*$")
-            local key, value = line:match("^    (%w+):%s*(%S+)%s*$")
+            local key, value = line:match("^    ([%w%-]+):%s*(%S+)%s*$")
             if entry then
                 current = { dir = entry }
                 externals[#externals + 1] = current

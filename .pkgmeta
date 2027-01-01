@@ -46,8 +46,8 @@ externals:
     commit: 10daff5768c546e95b19fbfad8e966ce02fd96b2
     path: AceConfig-3.0
 
-# CurseForge lists these with the file as embedded. The packager finds the others itself; Ace3 comes from GitHub, which
-# does not say which CurseForge project it is.
+# CurseForge lists these with the file as embedded. The packager adds the externals that come from CurseForge or have a
+# curse-slug; Ace3 is an external per part, so it stands here once.
 embedded-libraries:
   - ace3
 

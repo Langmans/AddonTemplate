@@ -94,6 +94,15 @@ describe("the libraries", function()
         assert.are.equal(before:match("\nmanual%-changelog:.*$"), after:match("\nmanual%-changelog:.*$"))
     end)
 
+    it("from someone else's GitHub have their CurseForge slug, which .pkgmeta gets", function()
+        for key, lib in pairs(tool.LIBS) do
+            local owner = lib.url and lib.url:match("^https://github%.com/([^/]+)")
+            if owner and owner ~= "Langmans" then assert.is_truthy(lib.slug, key) end
+        end
+        local externals = libs.readExternals(tool.addExternal(sh.read(".pkgmeta"), "krowi"))
+        assert.are.equal("krowi-world-map-buttons", externals[#externals]["curse-slug"])
+    end)
+
     it("load from embeds.xml, after the others", function()
         local xml = tool.addEmbed(sh.read("embeds.xml"), "ldb")
         assert.truthy(xml:find('    <Script file="Libs\\LibDataBroker-1.1\\LibDataBroker-1.1.lua"/>\n</Ui>', 1, true))
