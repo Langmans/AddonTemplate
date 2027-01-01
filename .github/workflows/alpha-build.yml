@@ -1,0 +1,66 @@
+# The alpha of each addon here, called by its alpha.yml: the zip of what is on main now, libraries included, as the
+# pre-release "alpha" on GitHub. Each takes the place of the one before, so its address never changes:
+#   https://github.com/<owner>/<repo>/releases/download/alpha/<repo>-alpha.zip
+# Nothing goes to CurseForge. A change here counts for every addon at its next push.
+name: Build an alpha
+
+on:
+  workflow_call:
+
+jobs:
+  alpha:
+    # A pull request from somebody's own main is no push to this one. The template itself is nothing to install.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+      && github.repository != 'Langmans/AddonTemplate'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      # The packager takes version and kind from a tag: v1.0.0-beta.1-alpha.46 is 46 commits after v1.0.0-beta.1. This tag
+      # stays here; the one of the previous alpha is no version to count from.
+      - name: Its version
+        run: |
+          git tag -d alpha || true
+          last=$(git describe --tags --abbrev=0 2> /dev/null || true)
+          version="${last:-v0.0.0}-alpha.$(git rev-list --count "${last:+$last..}HEAD")"
+          git tag --points-at HEAD | xargs --no-run-if-empty git tag -d
+          git tag "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "LAST=$last" >> "$GITHUB_ENV"
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: "5.1.5"
+      - name: What is new in it
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/changelog.lua" \
+            https://raw.githubusercontent.com/Langmans/AddonTemplate/main/tests/changelog.lua
+          {
+            echo "**An alpha.** This is what is on main now, built by itself and maybe not tried in the game yet."
+            if [ -n "$LAST" ]; then echo "The newest release is the safe choice."; fi
+            echo
+            lua "$RUNNER_TEMP/changelog.lua" folded Unreleased || echo "What is in it: CHANGELOG.md."
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: BigWigsMods/packager@v2
+        with:
+          args: -d
+      - name: In place of the previous one
+        run: |
+          zip="$RUNNER_TEMP/${GITHUB_REPOSITORY#*/}-alpha.zip"
+          cp .release/*.zip "$zip"
+          git push --force origin HEAD:refs/tags/alpha
+          if gh release view alpha > /dev/null 2>&1; then
+            gh release upload alpha "$zip" --clobber
+            gh release edit alpha --prerelease --title "Alpha, $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create alpha "$zip" --verify-tag --prerelease --title "Alpha, $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi

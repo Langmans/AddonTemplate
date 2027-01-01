@@ -126,8 +126,13 @@ describe("a new addon", function()
         assert.truthy(sh.exists(dir .. "/Spoil_Vanilla.toc"))
         for _, file in ipairs(files) do
             assert.is_nil(file:match("^Libs/") or file:match("^%.git/") or file:match("^coverage/"), file)
-            assert.is_nil(sh.read(dir .. "/" .. file):find("AddonTemplate", 1, true), file)
+            if file ~= ".github/workflows/alpha.yml" then
+                assert.is_nil(sh.read(dir .. "/" .. file):find("AddonTemplate", 1, true), file)
+            end
         end
+        local alpha = sh.read(dir .. "/.github/workflows/alpha.yml")
+        assert.truthy(alpha:find("uses: Langmans/AddonTemplate/.github/workflows/alpha-build.yml@main", 1, true))
+        assert.is_false(sh.exists(dir .. "/.github/workflows/alpha-build.yml"))
         assert.is_false(sh.exists(dir .. "/tests/addon.lua"))
         assert.is_false(sh.exists(dir .. "/tests/addon_spec.lua"))
         assert.is_false(sh.exists(dir .. "/AddonTemplate_Camelot.toc"))

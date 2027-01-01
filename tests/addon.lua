@@ -268,6 +268,7 @@ local SKIP = {
     ["tests/addon_spec.lua"] = true,
     ["tests/outdated_spec.lua"] = true,
     [".github/workflows/libraries.yml"] = true,
+    [".github/workflows/alpha-build.yml"] = true,
     ["tools"] = true,
 }
 
@@ -628,13 +629,13 @@ function M.new(name, opts)
         end
     end
 
-    ---Every text file under a folder gets the template's name replaced.
+    ---Every text file under a folder gets the template's name replaced, but the workflow that calls one of the template.
     local function rename(path)
         for _, file in ipairs(sh.list(path)) do
             local full = path .. "/" .. file
             if lfs.attributes(full, "mode") == "directory" then
                 rename(full)
-            else
+            elseif file ~= "alpha.yml" then
                 local text = sh.read(full)
                 local renamed = replace(text, TEMPLATE, name)
                 if renamed ~= text then sh.write(full, renamed) end

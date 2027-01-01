@@ -65,6 +65,15 @@ The tool and its spec stay here; a new addon gets neither. By hand, the steps ar
 Grep for `AddonTemplate` afterwards: only `README.md` may still mention it, where it says where the
 addon came from.
 
+## The alpha
+
+- After each push to `main` whose checks passed, every public addon gets a zip with its libraries, in the pre-release
+  `alpha` on GitHub, in place of the one before. Its address stays the same, and the site links to it. Nothing goes to
+  CurseForge.
+- An addon only has `.github/workflows/alpha.yml`. What it calls is here, `alpha-build.yml`, so a change there counts for
+  all of them.
+- The version counts the commits since the last release: `v1.0.0-beta.1-alpha.46`, or `v0.0.0-alpha.12` without one.
+
 ## Newer versions of the libraries
 
 - Every Monday `.github/workflows/libraries.yml` looks at every public addon of ours, and keeps one
